@@ -1,0 +1,157 @@
+\documentclass[11pt,a4paper,fontset=windows]{ctexart}
+
+\usepackage[top=2.15cm,bottom=2.15cm,left=2.45cm,right=2.45cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{hyperref}
+\usepackage{setspace}
+
+\hypersetup{hidelinks}
+\setstretch{1.32}
+\captionsetup{font=small,labelfont=bf}
+
+\title{\textbf{AI 工具使用与大学生创新创业意愿：\\实证关联检验与因果敏感性审计报告}}
+\author{魏雨阳\thanks{厦门大学数学科学学院统计学专业 2025 级本科生，邮箱：\texttt{368338643@qq.com}。本报告在原修订终稿（魏雨阳、吴笛合作）全部实证统计结果的基础上，补充了基于充分统计量的因果混杂边界与测量误差蒙特卡洛审计分析。}}
+\date{2026 年 12 月}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+横截面问卷调查常用于考察生成式人工智能工具使用、自我效能感与大学生创新创业意愿之间的关联，但容易受测量边界模糊、遗漏变量混杂及低质量答卷污染的影响。基于面向国内高校本科生的 380 份有效问卷，本文首先梳理并复核了区分“自评应用水平”与“实际使用行为（频率、时长与任务类型）”的实证统计框架，包含探索性因子分析、背景调整回归、5000 次 Bootstrap 中介分解、HC3 异方差稳健推断、Holm 多重检验校正及有序 Logit 复核。结果显示，控制年级、专业与既往经历后，自评应用水平与创新创业意愿之间存在正向间接关联（$ab=0.185$，95\% CI 为 $[0.128, 0.250]$），而使用频率和日均时长整体关联均未达显著；剔除 73 份潜在低质量答卷后，间接效应降至 $0.103$（$[0.057, 0.159]$）。为进一步界定上述发现的推断边界，本文在不伪造任何原始个案的前提下，严格依据公开充分统计量补充了三类审计分析：（1）Imai--Keele--Yamamoto 未观测中介混杂敏感性曲线给出全样本归零点 $\rho^*_{\text{OLS}}=0.410$（95\% CI 触零于 $\rho=0.310$）；（2）Cinelli--Hazlett 遗漏变量偏倚检验显示直接路径 $c'$（$RV_{q=1,\alpha=0.05}=15.0\%$）较中介后半段 $b$（$24.8\%$）对混杂更敏感；（3）由 13 题因子载荷矩阵参数化的潜变量蒙特卡洛仿真定量复现了 19.2\% 连续同值与短时敷衍作答如何将基线效应从 $0.097$ 抬升至 $0.189$，并给出了后续纵向随访研究的样本量功效参考。
+
+\medskip
+\noindent\textbf{关键词：}生成式 AI 应用；创新创业意愿；稳健回归与多重校正；因果敏感性审计；测量误差仿真
+\end{abstract}
+
+\section{研究背景与问题提出}
+
+随着生成式人工智能工具进入高校日常学习与科研流程，已有文献开始讨论 AI 支持是否通过提升自我效能感进而促进学生的创新创业意愿\cite{xie2025}。然而，现有问卷研究在变量界定与统计推断上普遍存在三个待澄清的问题。第一，“用得频繁或时间长”并不等同于“能够有效应用”，将使用时长与能力自评混为一谈容易掩盖任务情境的差异。第二，横截面自陈数据缺乏时间先后顺序，模型中的“直接效应”与“间接效应”只能解释为线性条件关联分解，而非因果机制\cite{maxwell2007}；即便调整了年级、专业等可观测背景变量，一般自信水平、既有学术动机与共同方法偏差仍可能干扰系数估计。第三，在线问卷不可避免地夹杂短时作答与连续同值记录，若仅在主样本上报告“结果显著”而不追问效应幅度对样本筛查的敏感性，容易高估真实关联强度。
+
+针对上述问题，本研究分为两个层次展开。第一部分基于 380 份国内高校本科生问卷，将自评应用水平（$X$）与频率、时长、七类具体任务分离建模，系统执行信效度检验、背景调整回归、5000 次 Bootstrap 重抽样、HC3 稳健标准误、Holm 多重校正、比例优势有序 Logit 与多档样本质量敏感性分析。第二部分在此基础上，直接利用原稿报告的充分统计量（描述统计、表 5 的 $13\times 3$ 因子载荷矩阵、回归自由度与 HC3 统计量），补充未观测混杂崩溃点分析、遗漏变量偏倚（OVB）等高线审计及低质量作答膨胀机制仿真，用以定量回答“结论在多大强度的未测量偏倚下仍能成立”以及“为何质量筛查会导致估计值近乎减半”。
+
+\section{实证设计与主要统计结果}
+
+\subsection{样本构成与测量结构检验}
+
+调查通过问卷星面向国内高校在读本科生收集 380 份答卷，涵盖大一至大四及不同学科门类（其中大二学生占比 35.00\%，工科与理科合计占比 47.63\%），所有核心量表题均无缺失值。问卷第 8--11 题测量 AI 工具自评应用水平（$X$，4 题均分，$\text{Cronbach's }\alpha=0.842$），第 12--15 题测量创新创业自我效能感（$M$，4 题均分，$\alpha=0.877$），第 16--20 题测量创新创业意愿（$Y$，5 题均分，$\alpha=0.892$）。
+
+对 13 项核心题项的相关矩阵作抽样适当性检验，得到 $\text{KMO}=0.924$，Bartlett 球形检验 $\chi^2=2678.897$（$\text{df}=78, p<0.001$）。1000 次逐题随机置换平行分析显示，前三个观测特征根（$6.255, 1.546, 1.372$）均高于随机矩阵的 95\% 分位阈值（$1.384, 1.292, 1.221$），而第四个观测特征根（$0.499$）明显低于对应阈值（$1.163$），支持提取三个潜在维度。采用最大似然法提取并经 Promax 斜交旋转（$\kappa=4$）后，各题最大载荷均清晰落在预设维度且交叉载荷绝对值不超过 $0.105$（见图\ref{fig:efa_tasks}(a)）。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig1_efa_and_tasks.png}
+  \caption{(a) 13 项核心量表题的最大似然 Promax 因子模式载荷热力图，呈现清晰的三因子块对角结构；(b) 控制年级、专业与既往经历后，七类 AI 实际使用任务同时进入回归模型时对创新创业意愿 $Y$ 的条件回归系数与 95\% HC3 置信区间，标星项在 14 项统一 Holm 校正后仍达 $p<0.05$。相比之下，使用频率与日均时长的整体 Wald 检验经 Holm 校正后均不显著（$p\ge 0.431$）。}
+  \label{fig:efa_tasks}
+\end{figure}
+
+\subsection{自评水平与实际使用行为的分离}
+
+设 $C_i$ 为年级（4 个虚拟变量）、专业类别（5 个虚拟变量）与创新创业经历（3 个虚拟变量）构成的 12 维背景控制向量，分别拟合三条线性回归方程：
+\begin{align}
+  Y_i &= \alpha_1 + c X_i + \gamma_1^\top C_i + \varepsilon_{1i}, \label{eq:total}\\
+  M_i &= \alpha_2 + a X_i + \gamma_2^\top C_i + \varepsilon_{2i}, \label{eq:med}\\
+  Y_i &= \alpha_3 + c' X_i + b M_i + \gamma_3^\top C_i + \varepsilon_{3i}. \label{eq:out}
+\end{align}
+表\ref{tab:reg_summary} 汇总了背景调整后的常规 OLS、HC3 异方差稳健推断以及 5000 次受访者层面 Bootstrap（固定随机种子 20261118）结果。控制背景差异后，总关联系数 $c=0.480$，经由自我效能感的统计间接效应 $ab=0.185$（95\% 百分位区间 $[0.128, 0.250]$），直接效应 $c'=0.295$（$[0.187, 0.409]$）。此外，将第 16--20 题分别保留 1--5 原始等级拟合比例优势有序 Logit 模型后，10 项核心系数经统一 Holm 校正均保持正向显著（$p_{\text{Holm}}<0.01$）。
+
+然而，当将解释变量替换为客观使用数量（频率与日均时长分类虚拟变量）时，基于 HC3 协方差的四项整体 Wald 检验经 Holm 校正后无一显著（频率对 $M/Y$：$p_{\text{Holm}}=0.431/0.930$；时长对 $M/Y$：$p_{\text{Holm}}=0.930/0.930$）。进一步将七类具体任务同时纳入回归并作 14 项统一 Holm 校正（图\ref{fig:efa_tasks}(b)），仅“创意构思与头脑风暴”（$B=0.358, p_{\text{Holm}}=0.003$）和“商业策划与市场调研”（$B=0.369, p_{\text{Holm}}=0.005$）与创新创业意愿保持显著正向条件关联，常规课程答疑与文献搜集未达显著。这一分离说明，单纯拉长工具使用时长未必伴随更高的创新意向，真正与意愿共振的是高阶创意与方案建构情境（同样不能排除高意愿学生更倾向主动选择此类任务的反向解释）。
+
+\begin{table}[htbp]
+  \centering
+  \caption{背景调整回归模型核心参数、HC3 稳健推断与 Cinelli--Hazlett 遗漏变量偏倚稳健值（$n=380$）}
+  \label{tab:reg_summary}
+  \footnotesize
+  \setlength{\tabcolsep}{4.5pt}
+  \begin{tabular}{@{}lcccccccc@{}}
+    \toprule
+    路径 & 估计值 $B$ & OLS SE & HC3 SE & $t_{\text{HC3}}$ & $R^2$ & 偏 $R^2_{\text{HC3}}$ & $RV_{q=1}$ & $RV_{q=1,\alpha=0.05}$ \\
+    \midrule
+    $X \to Y$（总关联 $c$）     & 0.480 & 0.049 & 0.051 & 9.338 & 0.300 & 19.2\% & 38.3\% & 31.8\% \\
+    $X \to M$（路径 $a$）       & 0.485 & 0.053 & 0.053 & 9.166 & 0.282 & 18.7\% & 37.8\% & 31.2\% \\
+    $X \to Y \mid M$（直接 $c'$） & 0.295 & 0.050 & 0.058 & 5.082 & 0.418 &  6.6\% & 23.3\% & 15.0\% \\
+    $M \to Y \mid X$（路径 $b$）  & 0.381 & 0.044 & 0.051 & 7.432 & 0.418 & 13.1\% & 32.1\% & 24.8\% \\
+    \bottomrule
+  \end{tabular}
+  \vspace{2pt}
+  \par\raggedright\footnotesize 注：所有模型均控制年级、专业类别与创新创业经历 12 个虚拟变量（$\text{df}=366$ 或 $365$）。$RV_{q=1}$ 表示使点估计归零所需未观测混杂同时解释处理变量与结果变量残差方差的最小比例；$RV_{q=1,\alpha=0.05}$ 为使双侧 5\% 显著性失效的对应阈值。
+\end{table}
+
+\subsection{样本质量筛选带来的幅度敏感性}
+
+原样本中存在 70 份答题时长不足 60 秒、29 份在第 8--20 题全程勾选同一分值（连续同值）、1 对完全重复答卷及 1 份频率--时长逻辑冲突记录，四类标记的并集共 73 份（占 19.2\%）。图\ref{fig:med_imai}(a) 汇总了六种模型与样本处理下的 5000 次 Bootstrap 间接效应估计：简化经历编码、剔除 4 名“其他”年级或仅移除重复记录对结果影响甚微（$ab \in [0.183, 0.197]$）；但剔除全部 73 份质量标记记录（剩余 $n=307$）后，间接效应由 $0.185$ 显著回落至 $0.103$（$[0.057, 0.159]$），降幅达 44.3\%。尽管置信区间仍不含 0，但效应量对答卷质量高度敏感，提示不能简单以“结论稳健”一笔带过。
+
+\section{基于充分统计量的因果敏感性与测量误差审计}
+
+在不构造任何虚假个案数据的前提下，本节严格利用原稿公开的充分统计量（表 4 描述统计与信度、表 5 载荷矩阵、表 6 相关系数、表 7/12 回归与 HC3 统计量及表 14 敏感性结果），从三个统计角度对上述横截面估计进行压力测试。
+
+\subsection{未观测中介混杂敏感性（Imai--Keele--Yamamoto 边界）}
+
+在线性结构方程\eqref{eq:med}--\eqref{eq:out}中，若存在同时影响自我效能感 $M$ 与创新创业意愿 $Y$ 的未观测混杂因素（例如个体一般自信心或既有科研动机），则残差项满足 $\text{Corr}(\varepsilon_2, \varepsilon_3)=\rho \neq 0$。依据 Imai 等人的线性中介敏感性定理\cite{imai2010}，观测到的 OLS 残差标准差 $\tilde{\sigma}_3$ 与真实残差标准差满足 $\tilde{\sigma}_3^2 = \sigma_3^2(1-\rho^2)$，因此在给定 $\rho$ 下，剔除混杂偏倚后的真实路径 $b(\rho)$ 与间接效应 $\text{ACME}(\rho)$ 可由充分统计量解析给出：
+\begin{equation}
+  \text{ACME}(\rho) = \hat{a}\left(\hat{b} - \frac{\tilde{\sigma}_3}{\hat{\sigma}_2}\frac{\rho}{\sqrt{1-\rho^2}}\right).
+\end{equation}
+利用原稿表 4 与表 7 报告的样本标准差、$R^2$ 与自由度，算得调整模型残差标准差 $\hat{\sigma}_2=0.8347$、$\tilde{\sigma}_3=0.7074$，由此推导出间接效应归零的崩溃相关性 $\rho^*=0.4100$；与此同时，直接由 OLS 检验量 $t_b=8.598$（$\text{df}=365$）计算的偏相关 $r_{M,Y\mid X,C}=t_b/\sqrt{t_b^2+\text{df}}=0.4104$，两套独立公式吻合至小数点后第四位，验证了报告统计量的内部一致性。
+
+如图\ref{fig:med_imai}(b) 所示，结合 HC3 标准误构建 95\% 置信带后，只需未观测残差相关性达到 $\rho=0.310$，间接效应的下界即触及 0（HC3 对应点估计归零点为 $\rho^*_{\text{HC3}}=0.363$）。若进一步考虑严格筛查子样本（$n=307, ab=0.103$），间接效应归零的崩溃相关性将收窄至 $\rho^*\in[0.243, 0.318]$。在心理学与教育学横截面自陈调查中，一般性自信特质导致 $0.25\sim 0.35$ 的残差相关并不罕见，这从定量上说明了为何横截面数据无法支撑严格因果中介声明。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig2_mediation_and_imai.png}
+  \caption{(a) 六种模型设定与样本筛查规则下的 5000 次 Bootstrap 统计间接效应及 95\% 置信区间对比；(b) 基于充分统计量解析推导的 Imai--Keele--Yamamoto 未观测混杂敏感性曲线 $\text{ACME}(\rho)$，浅琥珀色竖带标示严格筛选子样本（$n=307$）对应的崩溃相关性区间。}
+  \label{fig:med_imai}
+\end{figure}
+
+\subsection{遗漏变量偏倚（Cinelli--Hazlett OVB）二维等高线审计}
+
+为分别诊断中介后半段 $b$ 与直接路径 $c'$ 对遗漏变量的耐受度，本文依据 Cinelli 与 Hazlett 提出的偏 $R^2$ 参数化敏感性框架\cite{cinelli2020}，直接从 HC3 检验量 $t_{\text{HC3}}$ 与自由度计算各路径的稳健值（Robustness Value）：
+\begin{equation}
+  RV_q = \frac{1}{2}\left(\sqrt{f_q^4 + 4 f_q^2} - f_q^2\right), \qquad f_q = q \cdot \frac{|t|}{\sqrt{\text{df}}}.
+\end{equation}
+表\ref{tab:reg_summary} 与图\ref{fig:ovb} 的对比揭示了一个在常规显著性表格中不易察觉的结构差异：路径 $a$（$RV_{q=1,\alpha=0.05}=31.2\%$）与路径 $b$（$24.8\%$）对遗漏变量具有中等耐受度，而控制 $M$ 后的直接路径 $c'$ 则明显更为脆弱——一个同时解释 $X$ 与 $Y$ 残差方差各 15.0\% 的未观测混杂即足以使直接效应失去统计显著性，解释 23.3\% 即可将其完全归零。这表明，在讨论 AI 应用水平与创新创业意愿的关联时，绕开自我效能感的直接关联比总关联更容易受到既有动机或学科资源等遗漏因素的影响。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig3_ovb_contours.png}
+  \caption{Cinelli--Hazlett 遗漏变量偏倚二维等高线审计：(a) 中介后半段路径 $b$（$M\to Y\mid X,C$）；(b) 直接路径 $c'$（$X\to Y\mid M,C$）。红色实线代表修正后系数降为 0 的边界，圆点与方点分别标示对称强度下的归零稳健值 $RV_{q=1}$ 与 5\% 显著性失效阈值 $RV_{q=1,\alpha=0.05}$。}
+  \label{fig:ovb}
+\end{figure}
+
+\subsection{信度衰减、共同方法偏差与低质量作答膨胀仿真}
+
+原稿同时面临两类方向相反的测量误差：一方面，量表内部一致性 $\alpha\in[0.842, 0.892]$ 虽属良好但小于 1，按经典 Spearman--Brown 公式作信度衰减校正后，零阶潜变量相关分别由 $0.482$、$0.500$、$0.572$ 上升至 $0.561$、$0.577$、$0.647$，标准化间接效应占比由 $41.6\%$ 微升至 $45.8\%$；另一方面，横截面单源问卷中的连续同值勾选、短时敷衍作答与共同方法方差（CMB）会在全部 13 道量表题之间人为注入强烈的正向协方差，从而虚高估计的间接效应。
+
+为验证后者是否足以解释表 14 中“剔除 73 份标记答卷后 $ab$ 从 $0.185$ 骤降至 $0.103$”的现象，本文直接以表 5 的 $13\times 3$ 因子载荷矩阵 $\Lambda$ 构建潜变量数据生成模型，设定无污染基线（$n=307$，离散化为 1--5 级 Likert 选项，均值匹配表 4）产生基线 $\widehat{ab}=0.097$，并在 1200 次蒙特卡洛重复中逐步混入连续同值答卷与短时高光环敷衍答卷（保持 29:44 的实测构成比）。图\ref{fig:cmb_power}(a) 清晰表明：
+\begin{itemize}
+  \item 仅混入 29 份全程勾选同一分值的连续同值答卷，即可将 $\widehat{ab}$ 从 $0.097$ 抬升至 $0.150$；
+  \item 当低质量答卷总占比达到原稿实测的 19.2\%（73/380）时，仿真均值升至 $\widehat{ab}=0.189$（90\% 分位包络 $[0.140, 0.240]$），几乎精确复现了原稿全样本 $0.185$ 与严格样本 $0.103$ 之间的偏移幅度；
+  \item 在无敷衍作答的干净样本中，若存在 10\% 或 20\% 的共同方法方差（CMB），$\widehat{ab}$ 同样会被虚高至 $0.142$ 与 $0.183$。
+\end{itemize}
+此外，面向原稿提出的后续纵向错时随访方案，图\ref{fig:cmb_power}(b) 给出了针对保守真实效应（$ab\approx 0.102$）的蒙特卡洛统计功效曲线：若通过课程前后分阶段测量与事前质控剔除敷衍作答，有效随访样本量达到 $n=150$ 即可获得 95.0\% 检验功效（$n=200$ 达 99.0\%），为下一阶段实证干预提供了明确的样本量规划依据。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig4_contamination_and_power.png}
+  \caption{(a) 基于表 5 因子载荷矩阵的 1200 次潜变量蒙特卡洛仿真，展示连续同值与短时敷衍作答占比升高对 $\widehat{ab}$ 的系统性膨胀效应，在实测 19.2\% 标记比例处与原稿全样本实测值（0.185）高度吻合；(b) 保守效应 $ab=0.102$ 下后续纵向随访研究的样本量与双侧 5\% 检验功效关系曲线。}
+  \label{fig:cmb_power}
+\end{figure}
+
+\section{结论与局限}
+
+综合两阶段分析，本研究围绕大学生 AI 工具应用与创新创业意愿形成了三点可检验、有边界的统计认识：第一，自评应用水平与创新创业意愿之间存在经由自我效能感的正向统计间接关联，但该关联主要对应“创意构思”与“商业策划”等高阶建构任务，而非笼统的使用频率或时长；第二，遗漏变量与中介混杂敏感性审计明确标出了横截面推断的脆弱边界——直接路径 $c'$ 仅需 15.0\% 的共享偏 $R^2$ 即可丧失显著性，严格筛查样本下 $\rho^*\in[0.243, 0.318]$ 即可使间接效应归零；第三，基于因子载荷的生成仿真从机制上证实，约两成的连续同值与敷衍答卷足以将真实接近 $0.10$ 的统计间接效应人为放大近一倍，因此在问卷实证中将质量筛查敏感性与主样本并列呈现是必要的审慎规范。
+
+本研究仍存在明确局限：第二阶段审计基于公开充分统计量与高斯/线性近似展开，未能直接对原始个案拟合非线性潜变量有序中介模型；后续工作应在事前预注册答卷质控规则、记录行为日志并采用多波次纵向设计（目标有效样本 $n\ge 150\text{--}200$），以真正分离工具使用、效能感演化与实际创新参与行为之间的时间先后与因果机制。
+
+\begin{thebibliography}{9}
+\bibitem{xie2025} Xie Y, Wang S. Generative artificial intelligence in entrepreneurship education enhances entrepreneurial intention through self-efficacy and university support. \textit{Scientific Reports}, 2025, 15: 24079.
+\bibitem{maxwell2007} Maxwell S E, Cole D A. Bias in cross-sectional analyses of longitudinal mediation. \textit{Psychological Methods}, 2007, 12(1): 23--44.
+\bibitem{imai2010} Imai K, Keele L, Yamamoto T. Identification, inference and sensitivity analysis for causal mediation effects. \textit{Statistical Science}, 2010, 25(1): 51--71.
+\bibitem{cinelli2020} Cinelli C, Hazlett C. Making sense of sensitivity: Extending omitted variable bias. \textit{Journal of the Royal Statistical Society: Series B (Statistical Methodology)}, 2020, 82(1): 39--67.
+\bibitem{holm1979} Holm S. A simple sequentially rejective multiple test procedure. \textit{Scandinavian Journal of Statistics}, 1979, 6(2): 65--70.
+\bibitem{mackinnon1985} MacKinnon J G, White H. Some heteroskedasticity-consistent covariance matrix estimators with improved finite sample properties. \textit{Journal of Econometrics}, 1985, 29(3): 305--325.
+\end{thebibliography}
+
+\end{document}
