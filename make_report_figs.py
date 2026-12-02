@@ -2,7 +2,7 @@
 Generate 4 spacious, publication-grade, zero-overlap figures for Project 1's plain-LaTeX PDF report.
 All numbers are strictly sourced from:
   1. Original revised final paper (`人工智能工具使用与创新创业意愿_修订终稿.pdf`, Tables 4-14)
-  2. Verified Phase-2 audit results (`outputs/audit_results.json`)
+  2. Verified Phase-2 audit results (`audit_results.json`)
 """
 
 import json
@@ -14,8 +14,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 BASE_DIR = Path(__file__).resolve().parent
-AUDIT_JSON = BASE_DIR / "outputs" / "audit_results.json"
-FIG_DIR = BASE_DIR / "figures"
+AUDIT_JSON = BASE_DIR / "audit_results.json"
+FIG_DIR = BASE_DIR
 FIG_DIR.mkdir(parents=True, exist_ok=True)
 
 with open(AUDIT_JSON, "r", encoding="utf-8") as f:
